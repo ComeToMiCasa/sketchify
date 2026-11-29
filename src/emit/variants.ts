@@ -10,6 +10,7 @@
 import postcss, { type ChildNode, type Root } from 'postcss';
 import { FLIPS } from '../draw/svg';
 import { SEEDS } from '../gather/gather';
+import { withSource } from './source';
 
 /** Seeds and flips per drawing. The seed mixing is mod 3 over `:nth-child(3n+…)`, so it needs three seeds. */
 export const SEED_COUNT: 3 = SEEDS.length;
@@ -94,7 +95,8 @@ export const emitVariants = (root: Root, drawings: ReadonlyArray<NamedDrawing>, 
   if (drawings.length === 0) return;
   const vars = `:root {\n${drawings.map((drawing) => `  ${drawing.name}: ${drawing.url};`).join('\n')}\n}`;
   const css = [vars, ...(mix ? pickRules() : []), ...(hatch ? hatchPickRules() : [])].join('\n');
-  const nodes = postcss.parse(css).nodes.map((node) => node.clone({ raws: { ...node.raws, before: '\n' } }));
+  // Made from the whole file rather than one rule: they point at its start.
+  const nodes = postcss.parse(css).nodes.map((node) => withSource(node.clone({ raws: { ...node.raws, before: '\n' } }), root.source));
 
   const end = root.nodes.findIndex((node) => !(node.type === 'comment' || isPrelude(node)));
   const leading = end === -1 ? root.nodes : root.nodes.slice(0, end);

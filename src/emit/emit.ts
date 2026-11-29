@@ -4,6 +4,7 @@ import type { ImagePlacement } from '../draw/stroke';
 import type { RuleFacts } from '../read/collect';
 import type { Condition } from '../read/variables';
 import { KEEP_OUTLINE } from './base';
+import { withSource } from './source';
 import { PICK, slotVar } from './variants';
 
 /** One drawing variable for each `--sk-{seed}-{flip}` slot. */
@@ -159,7 +160,7 @@ const lookDecls = (look: Look, important: boolean, hideColor: boolean): Readonly
  * shorthand (which resets `border-image`) never comes after the drawing (spec "Implementation pitfalls").
  */
 export const emitInline = (anchor: postcss.Declaration, look: Look, important: boolean): void => {
-  anchor.after([...lookDecls(look, important, true)]);
+  anchor.after(lookDecls(look, important, true).map((decl) => withSource(decl, anchor.source)));
 };
 
 /** Writes a new rule after a rule: `(rule, conditions, selector, look, important, hideColor)`. */
@@ -217,7 +218,7 @@ export const createInserter = (): Inserter => {
         }),
       inner,
     );
-    (lastAfter.get(top) ?? top).after(node);
+    (lastAfter.get(top) ?? top).after(withSource(node, rule.source));
     lastAfter.set(top, node);
   };
 };

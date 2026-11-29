@@ -1,6 +1,6 @@
 {
   "name": "sketchify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The command line for postcss-sketchify, a PostCSS plugin that turns the borders, fills and underlines of plain CSS into hand-drawn SVG sketches at build time, without changing layout",
   "license": "MIT",
   "repository": {
@@ -34,6 +34,6 @@
   ],
   "dependencies": {
     "postcss": "^8.4.0",
-    "postcss-sketchify": "^0.1.0"
+    "postcss-sketchify": "^0.1.1"
   }
 }

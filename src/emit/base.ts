@@ -12,6 +12,7 @@ import type { Diagnostic, Result } from '../report/diagnostics';
 import type { ImagePlacement } from '../draw/stroke';
 import type { Slot } from './emit';
 import { BASE_LAYER } from './layer';
+import { withSource } from './source';
 import { PICK, slotVar } from './variants';
 
 /** The layer the base styles go in (see layer.ts). */
@@ -171,7 +172,7 @@ export const findBase = (root: Root): Result<AtRule | undefined> => {
 
 /** Puts the base styles where the `@sketchify base` line was. */
 export const expandBase = (line: AtRule, css: string): void => {
-  line.replaceWith(postcss.parse(css).nodes);
+  line.replaceWith(postcss.parse(css).nodes.map((node) => withSource(node, line.source)));
 };
 
 /** Whether a rule sits in the base layer (the base's own rules, not the page's). */
@@ -191,6 +192,6 @@ export const markLinkLines = (rules: ReadonlyArray<Rule>): void => {
     .filter((rule) => !inBase(rule))
     .forEach((rule) => {
       const last = (rule.nodes ?? []).filter((node): node is Declaration => node.type === 'decl' && /^text-decoration(-line)?$/i.test(node.prop)).at(-1);
-      if (last) last.after(postcss.decl({ prop: LINK_LINE, value: 'none', important: last.important === true }));
+      if (last) last.after(withSource(postcss.decl({ prop: LINK_LINE, value: 'none', important: last.important === true }), last.source));
     });
 };
