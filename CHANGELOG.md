@@ -4,6 +4,8 @@ All notable changes to postcss-sketchify are written here. The format follows [K
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-30
+
 ### Added
 
 - Every declaration and rule the plugin writes carries the source of the CSS it came from, so source maps and later plugins point at the line you wrote.
@@ -13,7 +15,7 @@ All notable changes to postcss-sketchify are written here. The format follows [K
 ### Changed
 
 - All errors, warnings, the size report and the command line help are in English.
-- The package homepage is the landing page.
+- The package homepage is the landing page. The `sketchify` command line package needs postcss-sketchify 0.1.1.
 
 ## [0.1.0] - 2026-11-17
 
@@ -31,5 +33,6 @@ First release.
 - Errors and warnings that point at the declaration and say how to fix it, a size budget and a `sketchify-report` message.
 - The `sketchify` command line tool (also published on its own as `sketchify`), with `sketchify.config.js`.
 
-[Unreleased]: https://github.com/ComeToMiCasa/sketchify/compare/4202e5b...HEAD
+[Unreleased]: https://github.com/ComeToMiCasa/sketchify/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ComeToMiCasa/sketchify/compare/4202e5b...v0.1.1
 [0.1.0]: https://github.com/ComeToMiCasa/sketchify/tree/4202e5b
