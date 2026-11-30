@@ -5,9 +5,27 @@ on:
   pull_request:
 
 jobs:
+  # Whether the change needs testing at all: documentation and version-only releases do not
+  # (.github/scripts/code-changed.sh). The jobs below are skipped otherwise; a job skipped by its
+  # `if` counts as passed, so nothing waits on it.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: .github/scripts/code-changed.sh "$BASE" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+
   # Types, lint rules, unit and snapshot tests, the package build. On the oldest Node the package
   # supports (engines), the active LTS and the current release (PostCSS plugin guideline 2.1).
   check:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -25,6 +43,8 @@ jobs:
 
   # Layout and pixel tests in Chromium, on Linux.
   chromium:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -42,6 +62,8 @@ jobs:
 
   # The same tests in Firefox, on Linux.
   firefox:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -60,6 +82,8 @@ jobs:
   # The same tests in WebKit on macOS: Safari's engine with Safari's form controls (Linux WebKit
   # draws selects and the textarea grip differently, so the base tests would not test Safari).
   webkit:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
